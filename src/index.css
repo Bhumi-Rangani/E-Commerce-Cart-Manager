@@ -1,13 +1,28 @@
-* {
+ * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  width: 100%;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
 body {
+  width: 100%;
+  min-width: 320px;
+  overflow-x: clip;
   font-family: Arial, sans-serif;
   background: #f8fafc;
   color: #1e293b;
+}
+
+#root {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
 }
 
 a {
@@ -15,7 +30,10 @@ a {
   color: inherit;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -23,9 +41,26 @@ button {
   cursor: pointer;
 }
 
+img {
+  max-width: 100%;
+}
+
 .container {
   width: 90%;
   max-width: 1200px;
+  min-width: 0;
   margin: 35px auto;
 }
 
+.main-content {
+  width: 100%;
+  min-width: 0;
+  min-height: 65vh;
+}
+
+@media (max-width: 480px) {
+  .container {
+      width: calc(100% - 28px);
+      margin: 22px auto;
+  }
+}

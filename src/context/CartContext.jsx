@@ -9,10 +9,21 @@ import {
 
 const CartContext = createContext();
 
+const readStorage = (key, fallback) => {
+    try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        return saved ?? fallback;
+    } catch {
+        return fallback;
+    }
+};
+
 const cartReducer = (state, action) => {
     switch (action.type) {
         case "ADD_TO_CART": {
-            const existing = state.find(item => item.id === action.payload.id);
+            const existing = state.find(
+                item => item.id === action.payload.id
+            );
 
             if (existing) {
                 return state.map(item =>
@@ -52,64 +63,100 @@ const cartReducer = (state, action) => {
     }
 };
 
-const getInitialCart = () => {
-    try {
-        return JSON.parse(localStorage.getItem("cart")) || [];
-    } catch {
-        return [];
-    }
-};
-
 export const CartProvider = ({ children }) => {
-    const [cart, dispatch] = useReducer(cartReducer, [], getInitialCart);
- 
+    const [cart, dispatch] = useReducer(
+        cartReducer,
+        [],
+        () => readStorage("cart", [])
+    );
+
+    const [wishlist, setWishlist] = useState(
+        () => readStorage("wishlist", [])
+    );
+
     const [notification, setNotification] = useState("");
     const notificationTimer = useRef(null);
-
-    useEffect(() => {
-        return () => clearTimeout(notificationTimer.current);
-    }, []);
 
     useEffect(() => {
         localStorage.setItem("cart", JSON.stringify(cart));
     }, [cart]);
 
+    useEffect(() => {
+        localStorage.setItem("wishlist", JSON.stringify(wishlist));
+    }, [wishlist]);
 
-    const addToCart = product => {
-        dispatch({ type: "ADD_TO_CART", payload: product });
+    useEffect(() => {
+        return () => clearTimeout(notificationTimer.current);
+    }, []);
 
-        setNotification(`${product.name} added to cart successfully!`);
-
+    const showNotification = message => {
         clearTimeout(notificationTimer.current);
+        setNotification(message);
 
         notificationTimer.current = setTimeout(() => {
             setNotification("");
         }, 2500);
     };
 
-    const removeFromCart = id =>
+    const dismissNotification = () => {
+        clearTimeout(notificationTimer.current);
+        setNotification("");
+    };
+
+    // Cart functions
+    const addToCart = product => {
+        dispatch({ type: "ADD_TO_CART", payload: product });
+        showNotification(`${product.name} added to cart successfully!`);
+    };
+
+    const removeFromCart = id => {
         dispatch({ type: "REMOVE_FROM_CART", payload: id });
+    };
 
-    const increaseQuantity = id =>
+    const increaseQuantity = id => {
         dispatch({ type: "INCREASE", payload: id });
+    };
 
-    const decreaseQuantity = id =>
+    const decreaseQuantity = id => {
         dispatch({ type: "DECREASE", payload: id });
+    };
 
-    const clearCart = () => dispatch({ type: "CLEAR_CART" });
+    const clearCart = () => {
+        dispatch({ type: "CLEAR_CART" });
+    };
 
-    const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+    // Wishlist functions
+    const addToWishlist = product => {
+        setWishlist(prev => {
+            if (prev.some(item => item.id === product.id)) {
+                return prev;
+            }
+
+            return [...prev, product];
+        });
+
+        showNotification(`${product.name} added to wishlist!`);
+    };
+
+    const removeFromWishlist = id => {
+        setWishlist(prev => prev.filter(item => item.id !== id));
+        showNotification("Product removed from wishlist.");
+    };
+
+    const isWishlisted = id => {
+        return wishlist.some(item => item.id === id);
+    };
+
+    // Cart calculations
+    const cartCount = cart.reduce(
+        (total, item) => total + item.quantity,
+        0
+    );
 
     const cartTotal = cart.reduce(
         (total, item) => total + item.price * item.quantity,
         0
     );
-
-    // new function added 
-    const dismissNotification = () => {
-        clearTimeout(notificationTimer.current);
-        setNotification("");
-    };
 
     return (
         <CartContext.Provider
@@ -117,13 +164,20 @@ export const CartProvider = ({ children }) => {
                 cart,
                 cartCount,
                 cartTotal,
+
+                wishlist,
+                addToWishlist,
+                removeFromWishlist,
+                isWishlisted,
+
                 notification,
+                dismissNotification,
+
                 addToCart,
                 removeFromCart,
                 increaseQuantity,
                 decreaseQuantity,
-                clearCart,
-                dismissNotification
+                clearCart
             }}
         >
             {children}

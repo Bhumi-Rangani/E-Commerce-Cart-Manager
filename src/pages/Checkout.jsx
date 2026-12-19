@@ -4,6 +4,7 @@ import { useCart } from "../context/CartContext";
 
 function Checkout() {
     const { cart, cartTotal, clearCart } = useCart();
+
     const [orderPlaced, setOrderPlaced] = useState(false);
 
     const [form, setForm] = useState({
@@ -96,8 +97,14 @@ function Checkout() {
         return (
             <div className="empty-cart">
                 <h1>Order Placed Successfully!</h1>
-                <p>Thank you for shopping with ShopEase, {form.name}.</p>
-                <Link to="/" className="primary-btn">Continue Shopping</Link>
+
+                <p>
+                    Thank you for shopping with ShopEase, {form.name}.
+                </p>
+
+                <Link to="/" className="primary-btn">
+                    Continue Shopping
+                </Link>
             </div>
         );
     }
@@ -106,33 +113,47 @@ function Checkout() {
         return (
             <div className="empty-cart">
                 <h2>Your cart is empty!</h2>
-                <Link to="/" className="primary-btn">Shop Now</Link>
+
+                <Link to="/" className="primary-btn">
+                    Shop Now
+                </Link>
             </div>
         );
     }
 
     return (
         <div className="container checkout-layout">
-            <form className="checkout-form" onSubmit={handleSubmit} noValidate>
+            <form
+                className="checkout-form"
+                onSubmit={handleSubmit}
+                noValidate
+            >
                 <h2>Customer Details</h2>
 
                 <div className="form-group">
                     <label htmlFor="name">Full Name</label>
+
                     <input
                         id="name"
                         name="name"
                         type="text"
-                        placeholder="Enter your full name"
+                        placeholder="Full Name"
                         value={form.name}
                         onChange={handleChange}
                         maxLength={50}
                         className={errors.name ? "input-error" : ""}
                     />
-                    {errors.name && <small className="error-message">{errors.name}</small>}
+
+                    {errors.name && (
+                        <small className="error-message">
+                            {errors.name}
+                        </small>
+                    )}
                 </div>
 
                 <div className="form-group">
                     <label htmlFor="email">Email Address</label>
+
                     <input
                         id="email"
                         name="email"
@@ -142,11 +163,17 @@ function Checkout() {
                         onChange={handleChange}
                         className={errors.email ? "input-error" : ""}
                     />
-                    {errors.email && <small className="error-message">{errors.email}</small>}
+
+                    {errors.email && (
+                        <small className="error-message">
+                            {errors.email}
+                        </small>
+                    )}
                 </div>
 
                 <div className="form-group">
                     <label htmlFor="phone">Phone Number</label>
+
                     <input
                         id="phone"
                         name="phone"
@@ -158,21 +185,32 @@ function Checkout() {
                         maxLength={10}
                         className={errors.phone ? "input-error" : ""}
                     />
-                    {errors.phone && <small className="error-message">{errors.phone}</small>}
+
+                    {errors.phone && (
+                        <small className="error-message">
+                            {errors.phone}
+                        </small>
+                    )}
                 </div>
 
                 <div className="form-group">
                     <label htmlFor="address">Delivery Address</label>
+
                     <textarea
                         id="address"
                         name="address"
-                        placeholder="Enter your complete delivery address"
+                        placeholder="Delivery Address"
                         value={form.address}
                         onChange={handleChange}
                         rows={4}
                         className={errors.address ? "input-error" : ""}
                     />
-                    {errors.address && <small className="error-message">{errors.address}</small>}
+
+                    {errors.address && (
+                        <small className="error-message">
+                            {errors.address}
+                        </small>
+                    )}
                 </div>
 
                 <button type="submit" className="primary-btn">
@@ -185,12 +223,16 @@ function Checkout() {
 
                 {cart.map(item => (
                     <p key={item.id}>
-                        {item.name} × {item.quantity} — ₹{item.price * item.quantity}
+                        {item.name} × {item.quantity} — ₹
+                        {(item.price * item.quantity).toLocaleString("en-IN")}
                     </p>
                 ))}
 
                 <hr />
-                <h3>Total: ₹{cartTotal.toLocaleString("en-IN")}</h3>
+
+                <h3>
+                    Total: ₹{cartTotal.toLocaleString("en-IN")}
+                </h3>
             </div>
         </div>
     );
