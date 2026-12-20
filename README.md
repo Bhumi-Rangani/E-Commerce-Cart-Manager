@@ -2,6 +2,10 @@
 
 A responsive e-commerce shopping cart application built using React.js. It allows users to browse products, view product details, manage cart items, and save products to a wishlist.
 
+## Live Demo
+
+https://e-commerce-cart-manager.netlify.app/
+
 ## Features
 
 - Display product listings
